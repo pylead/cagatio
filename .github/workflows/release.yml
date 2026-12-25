@@ -1,0 +1,16 @@
+# After a release was published or changed: make the website again, from main. (GitHub lets only main publish the website, not a tag.)
+name: Release
+on:
+  release:
+    types: [published, unpublished, edited, deleted]
+permissions:
+  actions: write
+
+jobs:
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: gh workflow run website.yml --ref main -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

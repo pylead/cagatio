@@ -1,35 +1,57 @@
-# Gradle files
-.gradle/
-build/
-.kotlin/
+# This repository is public. Closed by default: git takes only what is named here, file by file, and pictures in one folder.
+# The game itself (cagatio.apk, cagatio.html) is never in git; it is attached to the releases.
+*
+!*/
 
-# Local configuration file (sdk path, etc)
-local.properties
+!/.editorconfig
+!/.gitattributes
+!/.gitignore
+!/.gitleaks.toml
+!/LICENSE
+!/README.md
+!/.githooks/pre-commit
+!/.github/dependabot.yml
+!/.github/pull_request_template.md
+!/.github/workflows/checks.yml
+!/.github/workflows/release.yml
+!/.github/workflows/website.yml
+!/docs/animals.md
+!/docs/controls.md
+!/docs/index.md
+!/docs/lands.md
+!/docs/images/*.jpg
+!/docs/images/*.png
+!/scripts/check.mjs
+!/scripts/gitleaks.mjs
+!/scripts/release.mjs
+!/scripts/site.mjs
+!/scripts/test.mjs
+!/scripts/verify.mjs
+!/site/index.html
 
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.aab
+# Never, even if the part above is opened wider one day. Keep this last
+.env*
 *.apk
-output-metadata.json
-
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
-
-# Keystore files
+*.aab
+*.apks
+*.idsig
 *.jks
 *.keystore
-
-# Google Services (e.g. APIs or Firebase)
-google-services.json
-
-# Android Profiling
-*.hprof
+*.key
+*.pem
+*.p12
+*.pfx
+*.zip
+*.log
+*secret*
+*credential*
+*password*
+*token*
+.idea/
+.vscode/
+node_modules/
+output/
+_site/
+CLAUDE*.md
+SKILL.md
+.claude/

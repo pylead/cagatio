@@ -1,0 +1,7 @@
+# New versions wait a week: a hijacked action is usually found within days
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }

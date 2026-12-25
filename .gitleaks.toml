@@ -1,0 +1,9 @@
+# The rules of gitleaks itself, and one for our signing key.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "keystore-password"
+description = "The password of a signing key"
+regex = '''(?i)\b(?:key_?store|store|key|sign(?:ing)?)_?pass(?:word)?\s*=\s*["']?([^\s"'$#{}(]{4,})'''
+secretGroup = 1

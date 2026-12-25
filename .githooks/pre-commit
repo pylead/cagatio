@@ -1,0 +1,11 @@
+#!/bin/sh
+# Switched on once by: git config core.hooksPath .githooks
+set -e
+cd "$(git rev-parse --show-toplevel)"
+command -v node >/dev/null || { echo "pre-commit: node was not found" >&2; exit 1; }
+node scripts/check.mjs
+node scripts/gitleaks.mjs --staged
+node --test scripts/test.mjs >/dev/null || { echo "pre-commit: node --test scripts/test.mjs fails" >&2; exit 1; }
+# One more check of the owner, if this computer has one: git config cagatio.extracheck FILE
+extra=$(git config --get cagatio.extracheck || true)
+if [ -n "$extra" ]; then node "$extra"; fi
