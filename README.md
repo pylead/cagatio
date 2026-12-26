@@ -9,7 +9,7 @@ A game for children in the style of a watercolor picture book. No ads, no accoun
 |                         |                                                                                  |
 | ----------------------- | -------------------------------------------------------------------------------- |
 | **In the browser**      | [pylead.github.io/cagatio](https://pylead.github.io/cagatio/), also on an iPhone |
-| **Android app**         | the same page, “Download for Android”                                            |
+| **Android app**         | the same page, when it shows “Download for Android”                              |
 | **Newest test version** | [pylead.github.io/cagatio/beta](https://pylead.github.io/cagatio/beta/)          |
 | **All versions**        | [Releases](https://github.com/pylead/cagatio/releases)                           |
 

@@ -1,6 +1,8 @@
-// Is this really a release of Cagatio? Two files, signed with our key, of the version in the tag, and the page is the very one inside the app.
-//   node scripts/verify.mjs FOLDER v0.2.0
-// Needs unzip, Java and Google's build tools: ANDROID_BUILD_TOOLS, or ANDROID_HOME.
+// Is this really a release of Cagatio? The page, compressed and closed to the internet, and maybe the app: signed with our key, of the version in the
+// tag, and with this very page inside.
+//   node scripts/verify.mjs FOLDER v0.2.0                             right or wrong
+//   node scripts/verify.mjs FOLDER v0.2.0 --notes beta|production     and prints the text for the release
+// For the app it needs unzip, Java and Google's build tools: ANDROID_BUILD_TOOLS, or ANDROID_HOME.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -42,17 +44,8 @@ function tool(name) {
   return path.join(folder, name);
 }
 
-export function verify(folder, tag) {
-  const wrong = [];
-  const need = (right, text) => right || wrong.push(text);
-  if (!isTag(tag)) throw new Error(`${tag} is not a version such as v0.2.0`);
-  const there = fs.readdirSync(folder).sort();
-  if (there.join() !== [APK, PAGE].join())
-    throw new Error(`a release holds only ${APK} and ${PAGE}, not: ${there.join(", ")}`);
-  const apk = path.join(folder, APK),
-    page = path.join(folder, PAGE);
-  for (const f of [apk, page]) need(fs.statSync(f).size < LIMIT, `${path.basename(f)} is too large`);
-
+// The app: signed with our key, of this version, nothing strange in it, and with this very page inside
+function verifyApp(apk, page, tag, need) {
   const env = { ...process.env };
   if (env.JAVA_HOME) env.PATH = `${path.join(env.JAVA_HOME, "bin")}${path.delimiter}${env.PATH}`;
   const run = (program, args) =>
@@ -75,24 +68,54 @@ export function verify(folder, tag) {
   const parts = run("unzip", ["-Z1", apk]).toString().split("\n").filter(Boolean);
   const strange = parts.filter((f) => !PARTS.some((p) => p.test(f)));
   need(!strange.length, `the app holds files that do not belong there: ${strange.join(", ")}`);
-
-  const text = fs.readFileSync(page);
   need(
-    run("unzip", ["-p", apk, "assets/index.html"]).equals(text),
+    run("unzip", ["-p", apk, "assets/index.html"]).equals(page),
     "the page is not the one inside the app: build both together",
   );
-  const code = text.toString("utf8").replace(/[A-Za-z0-9+/=]{200,}/g, ""); // without the pictures and the music
+  return +build;
+}
+
+/** build is null when there is no app in the folder. */
+export function verify(folder, tag) {
+  const wrong = [];
+  const need = (right, text) => right || wrong.push(text);
+  if (!isTag(tag)) throw new Error(`${tag} is not a version such as v0.2.0`);
+  const there = fs.readdirSync(folder).sort();
+  if (![PAGE, `${APK},${PAGE}`].includes(there.join()))
+    throw new Error(`a release holds ${PAGE}, and ${APK} if there is an app, not: ${there.join(", ") || "nothing"}`);
+  for (const f of there) need(fs.statSync(path.join(folder, f)).size < LIMIT, `${f} is too large`);
+
+  const page = fs.readFileSync(path.join(folder, PAGE));
+  const build = there.includes(APK) ? verifyApp(path.join(folder, APK), page, tag, need) : null;
+  const code = page.toString("utf8").replace(/[A-Za-z0-9+/=]{200,}/g, ""); // without the pictures and the music
   need(/Content-Security-Policy" content="default-src 'none'/.test(code), "the page may reach the internet");
   need(isCompressed(code), "the page holds readable source code: comments or many short lines");
   for (const what of privateIn(code)) wrong.push(`the page holds what looks like ${what}`);
   if (wrong.length) throw new Error(wrong.join("\n"));
-  return { version, build: +build };
+  return { version: tag.slice(1), build };
+}
+
+/** The text of a release. */
+export function notes(folder, { version, build }, production) {
+  const files = [build && APK, PAGE].filter(Boolean);
+  return `${production ? "Cagatio" : "A test version of Cagatio"} ${version}. Play it: https://pylead.github.io/cagatio/${production ? "" : "beta/"}
+
+${files.map((f) => `- \`${f}\` for ${f === APK ? "Android 8 or newer" : "the browser"}`).join("\n")}
+
+<details><summary>Checksums (SHA-256)</summary>
+
+\`\`\`
+${files.map((f) => `${sha256(path.join(folder, f))}  ${f}`).join("\n")}
+\`\`\`
+${build ? `\nBuild: ${build}\n` : ""}</details>`;
 }
 
 if (process.argv[1] === import.meta.filename)
   try {
-    const { version, build } = verify(process.argv[2], process.argv[3]);
-    console.log(`right: ${version} (${build})`);
+    const [, , folder, tag, option, kind] = process.argv;
+    const found = verify(folder, tag);
+    if (option === "--notes") console.log(notes(folder, found, kind === "production"));
+    else console.log(`right: ${found.version}, ${found.build ? `with the app (${found.build})` : "only the page"}`);
   } catch (e) {
     console.error(`PROBLEM ${e.message}`);
     process.exit(1);
