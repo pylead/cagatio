@@ -59,6 +59,7 @@
       small {
         color: #6b5a48;
       }
+      [data-android="no"] .app,
       [data-kind="none"] .ready,
       [data-kind="real"] .test,
       [data-kind="test"] .soon,
@@ -67,7 +68,7 @@
       }
     </style>
   </head>
-  <body data-kind="{{kind}}">
+  <body data-kind="{{kind}}" data-android="{{android}}">
     <main>
       <h1>{{name}}</h1>
       <p>A boy and his friendly caga tió walk from the sea to a Christmas tree in the snow.</p>
@@ -80,15 +81,15 @@
       <p class="soon">Coming soon.</p>
       <div class="ready">
         <a class="button" href="play/">Play in the browser</a>
-        <a class="button android" href="{{apk}}">Download for Android</a>
+        <a class="button android app" href="{{apk}}">Download for Android</a>
         <p>
           <small
-            >Version {{version}}<span class="test">, a test version</span>. On an iPhone, play in the browser. About 40
-            MB, best with Wi-Fi.</small
+            >Version {{version}}<span class="test">, a test version</span
+            ><span class="app">; Android app {{app}}</span>. About 40 MB, best with Wi-Fi.</small
           >
         </p>
-        <h2>Installing it on Android</h2>
-        <ol>
+        <h2 class="app">Installing it on Android</h2>
+        <ol class="app">
           <li>Tap “Download for Android” and open the file.</li>
           <li>Android asks whether this source may install apps. Allow it for your browser.</li>
           <li>Tap “Install”. A newer version is installed the same way, over the old one.</li>
